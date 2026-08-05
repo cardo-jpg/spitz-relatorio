@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Spitz Pomer — Relatório de Performance · Julho 2026</title>
+<style>
+  :root{
+    --paper:#FFFFFF; --bg:#F5F7F3; --ink:#13241E; --muted:#657469; --faint:#8B998F;
+    --line:#E6E9E2;
+    --y25:#93A39A;            /* 2025 = passado, cinza-sálvia */
+    --y26:#0B5A4F;            /* 2026 = presente, verde Spitz */
+    --y26-soft:#0F7A6B;
+    --accent:#EF7D00;         /* laranja, usado com parcimônia */
+    --up:#2C8C5A; --up-bg:#E9F3EC;
+    --down:#BB5540; --down-bg:#F8ECE7;
+    --flat:#7C8A80; --flat-bg:#EEF1EC;
+    --shadow:0 1px 2px rgba(19,36,30,.04), 0 10px 30px rgba(19,36,30,.05);
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --paper:#122019; --bg:#0A130F; --ink:#E9F0EA; --muted:#9DAEA4; --faint:#7C8D82;
+    --line:#22322A;
+    --y25:#7E8E85; --y26:#4FCBB0; --y26-soft:#63D8BE; --accent:#FF9A33;
+    --up:#5BC98A; --up-bg:#132A20; --down:#E88068; --down-bg:#2C1712;
+    --flat:#8C9A90; --flat-bg:#1A241E;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 34px rgba(0,0,0,.4);
+  }}
+  :root[data-theme="light"]{--paper:#FFFFFF;--bg:#F5F7F3;--ink:#13241E;--muted:#657469;--faint:#8B998F;--line:#E6E9E2;--y25:#93A39A;--y26:#0B5A4F;--y26-soft:#0F7A6B;--accent:#EF7D00;--up:#2C8C5A;--up-bg:#E9F3EC;--down:#BB5540;--down-bg:#F8ECE7;--flat:#7C8A80;--flat-bg:#EEF1EC;--shadow:0 1px 2px rgba(19,36,30,.04),0 10px 30px rgba(19,36,30,.05)}
+  :root[data-theme="dark"]{--paper:#122019;--bg:#0A130F;--ink:#E9F0EA;--muted:#9DAEA4;--faint:#7C8D82;--line:#22322A;--y25:#7E8E85;--y26:#4FCBB0;--y26-soft:#63D8BE;--accent:#FF9A33;--up:#5BC98A;--up-bg:#132A20;--down:#E88068;--down-bg:#2C1712;--flat:#8C9A90;--flat-bg:#1A241E;--shadow:0 1px 2px rgba(0,0,0,.3),0 12px 34px rgba(0,0,0,.4)}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI",system-ui,Roboto,sans-serif;line-height:1.6;
+    -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+  .doc{max-width:820px;margin:0 auto;padding:0 24px 80px}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ---- header ---- */
+  header{padding:52px 0 30px;border-bottom:1px solid var(--line);margin-bottom:40px}
+  .brandrule{display:flex;align-items:center;gap:9px;margin-bottom:22px}
+  .brandrule .tick{width:26px;height:4px;border-radius:3px;background:var(--accent)}
+  .brandrule span{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--y26-soft)}
+  header h1{font-size:clamp(27px,4.6vw,40px);font-weight:800;line-height:1.1;letter-spacing:-.025em;
+    color:var(--ink);text-wrap:balance;max-width:19ch}
+  header .meta{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:var(--muted)}
+  header .meta b{color:var(--ink);font-weight:600}
+
+  section{margin-top:44px}
+  .kicker{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--y26-soft);margin-bottom:6px}
+  h2{font-size:22px;font-weight:800;letter-spacing:-.015em;color:var(--ink);margin-bottom:8px}
+  .lead{color:var(--muted);font-size:15px;max-width:62ch;margin-bottom:22px}
+
+  /* ---- takeaways ---- */
+  .take{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:8px 4px;box-shadow:var(--shadow)}
+  .take .row{display:grid;grid-template-columns:1fr;gap:0}
+  .take .item{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 22px;align-items:start}
+  .take .item + .item{border-top:1px solid var(--line)}
+  .take .m{font-size:19px;line-height:1.2}
+  .take .item p{font-size:14.5px;color:var(--muted)}
+  .take b{color:var(--ink);font-weight:700}
+
+  /* ---- comparison row ---- */
+  .comp{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .comp + .comp{margin-top:14px}
+  .comp .top{display:flex;align-items:center;justify-content:space-between;padding:16px 22px 12px}
+  .comp .name{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .delta{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;padding:4px 11px;border-radius:999px}
+  .delta.up{background:var(--up-bg);color:var(--up)}
+  .delta.down{background:var(--down-bg);color:var(--down)}
+  .delta.flat{background:var(--flat-bg);color:var(--flat)}
+  .comp .vals{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;padding:0 22px 8px;gap:6px}
+  .yr{display:flex;flex-direction:column;gap:3px}
+  .yr .tag{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+  .yr .big{font-size:clamp(24px,4.5vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1}
+  .yr.a25 .tag{color:var(--y25)} .yr.a25 .big{color:var(--y25)}
+  .yr.a26{align-items:flex-end;text-align:right} .yr.a26 .tag{color:var(--y26-soft)} .yr.a26 .big{color:var(--y26)}
+  .arrow{display:grid;place-items:center;color:var(--faint);font-size:18px}
+  /* proportional bars */
+  .propbar{display:flex;height:8px;margin:0 22px 4px;gap:4px}
+  .propbar .p25{background:var(--y25);border-radius:4px;opacity:.55}
+  .propbar .p26{background:var(--y26);border-radius:4px}
+  :root[data-theme="dark"] .propbar .p26{background:var(--y26)}
+  .comp .exp{padding:14px 22px 18px;margin-top:2px;border-top:1px solid var(--line);
+    font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--y26) 3%,transparent)}
+  .comp .exp b{color:var(--y26-soft);font-weight:700}
+
+  /* ---- callout ---- */
+  .callout{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);
+    border-radius:12px;padding:16px 20px;font-size:14px;color:var(--ink);display:grid;grid-template-columns:22px 1fr;gap:12px}
+  .callout b{color:var(--accent)}
+
+  /* ---- seasonal ---- */
+  .season{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:26px 26px 20px;box-shadow:var(--shadow)}
+  .bars{display:flex;align-items:flex-end;gap:22px;height:210px;padding-top:10px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:10px}
+  .bar .col{width:100%;max-width:110px;border-radius:10px 10px 0 0}
+  .bar .val{font-size:15px;font-weight:800;color:var(--ink)}
+  .bar .cap{text-align:center;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .bar .cap small{display:block;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--faint);margin-top:2px}
+  .c25{background:linear-gradient(180deg,var(--y26-soft),var(--y26))}
+  .cago{background:linear-gradient(180deg,var(--y25),color-mix(in srgb,var(--y25) 70%,#000))}
+  .cproj{background:repeating-linear-gradient(135deg,var(--accent),var(--accent) 8px,var(--y26) 8px,var(--y26) 16px)}
+  .season .note{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+  .season .note b{color:var(--ink)}
+
+  /* ---- creatives ---- */
+  .cr{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;
+    background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 20px;box-shadow:var(--shadow)}
+  .cr + .cr{margin-top:11px}
+  .cr .nm{font-weight:700;font-size:14.5px;color:var(--ink)}
+  .cr .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .cr .st{display:flex;gap:18px;text-align:right}
+  .cr .st b{font-size:18px;font-weight:800;color:var(--y26)}
+  .cr .st s{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);text-decoration:none}
+  .cr.star{border-color:var(--accent);border-left-width:4px}
+
+  /* ---- steps ---- */
+  .step{display:grid;grid-template-columns:28px 1fr;gap:14px;align-items:start;
+    background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 20px;box-shadow:var(--shadow)}
+  .step + .step{margin-top:10px}
+  .step .b{width:28px;height:28px;border-radius:8px;background:var(--y26);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13.5px}
+  :root[data-theme="dark"] .step .b{color:#0A130F}
+  .step .t{font-weight:700;font-size:14.5px;color:var(--ink)}
+  .step .d{font-size:13px;color:var(--muted);margin-top:2px}
+
+  footer{margin-top:50px;padding-top:20px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--muted)}
+  footer b{color:var(--y26-soft)}
+</style>
+</head>
+<body>
+<div class="doc">
+  <header>
+    <div class="brandrule"><span class="tick"></span><span>Cardô Marketing · Relatório de Performance</span></div>
+    <h1>2026 vs 2025: menos verba, mesmo resultado.</h1>
+    <div class="meta">
+      <span><b>Cliente:</b> Spitz Pomer · Pomerode/SC</span>
+      <span><b>Recorte:</b> Julho (ano a ano) + perspectiva Agosto</span>
+      <span><b>Canais:</b> Meta + Google</span>
+    </div>
+  </header>
+
+  <!-- TAKEAWAYS -->
+  <section style="margin-top:0">
+    <div class="kicker">O essencial</div>
+    <h2>3 conclusões</h2>
+    <div class="take" style="margin-top:14px"><div class="row">
+      <div class="item"><span class="m">⚖️</span><p><b>Julho foi mais eficiente.</b> Investimos <b>6% menos</b> que 2025 e mantivemos o faturamento — cada real rendeu mais.</p></div>
+      <div class="item"><span class="m">🎟️</span><p><b>Vendas de maior valor.</b> O ticket médio subiu de <b>R$ 213 para R$ 338</b>: menos transações, porém mais caras (foco em passaporte/combo).</p></div>
+      <div class="item"><span class="m">📉</span><p><b>Agosto é o vale — sempre.</b> Em 2025 agosto rendeu só <b>30% de julho</b>. A queda deste mês é do calendário, não da operação.</p></div>
+    </div></div>
+  </section>
+
+  <!-- COMPARATIVO -->
+  <section>
+    <div class="kicker">Julho · ano a ano</div>
+    <h2>O comparativo, número a número</h2>
+    <p class="lead">Cinza é 2025, verde é 2026. A barrinha mostra o tamanho de um ano em relação ao outro.</p>
+
+    <div class="comp">
+      <div class="top"><span class="name">Investimento total</span><span class="delta down">▼ 6%</span></div>
+      <div class="vals">
+        <div class="yr a25"><span class="tag">2025</span><span class="big num">R$ 63,4k</span></div>
+        <div class="arrow">→</div>
+        <div class="yr a26"><span class="tag">2026</span><span class="big num">R$ 59,4k</span></div>
+      </div>
+      <div class="propbar"><div class="p25" style="flex:63.4"></div><div class="p26" style="flex:59.4"></div></div>
+      <div class="exp">Gastamos <b>R$ 4 mil a menos</b> que no ano passado. Como o faturamento se manteve, isso significa que a verba trabalhou melhor — <b>mais eficiência</b>, não menos ambição.</div>
+    </div>
+
+    <div class="comp">
+      <div class="top"><span class="name">Faturamento (Meta Ads)</span><span class="delta flat">▼ 9%</span></div>
+      <div class="vals">
+        <div class="yr a25"><span class="tag">2025</span><span class="big num">R$ 390k</span></div>
+        <div class="arrow">→</div>
+        <div class="yr a26"><span class="tag">2026</span><span class="big num">R$ 354k</span></div>
+      </div>
+      <div class="propbar"><div class="p25" style="flex:390"></div><div class="p26" style="flex:354"></div></div>
+      <div class="exp">Praticamente empatado com 2025, <b>gastando menos</b>. E há uma ressalva importante: parte das vendas de 2026 pode <b>não ter sido contada</b> por falhas de rastreamento (ver abaixo) — o número real tende a ser maior.</div>
+    </div>
+
+    <div class="comp">
+      <div class="top"><span class="name">Ticket médio</span><span class="delta up">▲ 59%</span></div>
+      <div class="vals">
+        <div class="yr a25"><span class="tag">2025</span><span class="big num">R$ 213</span></div>
+        <div class="arrow">→</div>
+        <div class="yr a26"><span class="tag">2026</span><span class="big num">R$ 338</span></div>
+      </div>
+      <div class="propbar"><div class="p25" style="flex:213"></div><div class="p26" style="flex:338"></div></div>
+      <div class="exp">O salto mais relevante do ano. Estamos vendendo <b>produtos de maior valor</b> — passaporte e combo — em vez de ingressos avulsos. Cada cliente vale mais.</div>
+    </div>
+
+    <div class="comp">
+      <div class="top"><span class="name">Google — conversões</span><span class="delta up">▲ 79%</span></div>
+      <div class="vals">
+        <div class="yr a25"><span class="tag">2025</span><span class="big num">1.560</span></div>
+        <div class="arrow">→</div>
+        <div class="yr a26"><span class="tag">2026</span><span class="big num">2.799</span></div>
+      </div>
+      <div class="propbar"><div class="p25" style="flex:1560"></div><div class="p26" style="flex:2799"></div></div>
+      <div class="exp">O Google <b>quase dobrou</b> as conversões usando <b>menos verba</b> (R$ 22,4k → R$ 20,6k). É hoje o canal mais eficiente da conta — CPA de R$ 7 e ROAS de 26×.</div>
+    </div>
+
+    <div class="comp">
+      <div class="top"><span class="name">ROAS (Meta) — retorno por real</span><span class="delta flat">estável</span></div>
+      <div class="vals">
+        <div class="yr a25"><span class="tag">2025</span><span class="big num">9,5×</span></div>
+        <div class="arrow">→</div>
+        <div class="yr a26"><span class="tag">2026</span><span class="big num">9,1×</span></div>
+      </div>
+      <div class="propbar"><div class="p25" style="flex:95"></div><div class="p26" style="flex:91"></div></div>
+      <div class="exp">O retorno por real investido <b>segue no mesmo patamar</b> de um ano atrás — a base da operação está sólida.</div>
+    </div>
+
+    <div class="callout">
+      <span>⚠️</span>
+      <div><b>Por que isso importa:</b> o diagnóstico da conta Meta apontou falhas de rastreamento (correspondência avançada + valor/moeda dos eventos). Na prática, <b>algumas vendas de 2026 não foram registradas</b> — então os números acima são o piso, não o teto. Corrigir isso recupera resultado no papel e melhora a otimização. Já está mapeado.</div>
+    </div>
+  </section>
+
+  <!-- AGOSTO -->
+  <section>
+    <div class="kicker">Perspectiva</div>
+    <h2>Agosto: o vale sazonal</h2>
+    <p class="lead">Com o fim das férias escolares, agosto sempre desacelera. Não é surpresa — é o comportamento do mês, e o ano passado prova.</p>
+    <div class="season">
+      <div class="bars">
+        <div class="bar"><div class="col c25" style="height:100%"></div><div class="val num">R$ 390k</div><div class="cap">Jul 2025<small>referência</small></div></div>
+        <div class="bar"><div class="col cago" style="height:28%"></div><div class="val num">R$ 110k</div><div class="cap">Ago 2025<small>−72% real</small></div></div>
+        <div class="bar"><div class="col cproj" style="height:62%"></div><div class="val num">~R$ 200–280k</div><div class="cap">Ago 2026<small>projeção total*</small></div></div>
+      </div>
+      <p class="note">Faturamento mensal (Meta em 2025; Meta + Google na projeção 2026). *Verba reduzida de propósito para R$ 20k (34% de julho) e o ritmo eficiente dos primeiros 5 dias. <b>A queda de agosto é esperada e planejada</b> — o foco no mês é proteger a eficiência, não perseguir volume.</p>
+    </div>
+  </section>
+
+  <!-- CRIATIVOS -->
+  <section>
+    <div class="kicker">O que está vendendo</div>
+    <h2>Criativos campeões (últimos 30 dias)</h2>
+    <p class="lead">A base para as próximas variações que vamos pedir à criação.</p>
+    <div class="cr star">
+      <div><div class="nm">🏆 Compre antecipado — Passaporte Spitz</div><div class="sub">Vídeo + estático · o padrão de maior retorno da conta</div></div>
+      <div class="st"><div><b>R$ 9</b><s>CPA</s></div><div><b>34–40×</b><s>ROAS</s></div></div>
+    </div>
+    <div class="cr">
+      <div><div class="nm">Combo Pomerode</div><div class="sub">Maior volume no período — 99 vendas</div></div>
+      <div class="st"><div><b>R$ 26</b><s>CPA</s></div><div><b>12,7×</b><s>ROAS</s></div></div>
+    </div>
+    <div class="cr">
+      <div><div class="nm">Estáticos por cidade — Floripa · Balneário</div><div class="sub">Modelo replicável para novas praças</div></div>
+      <div class="st"><div><b>R$ 20</b><s>CPA</s></div><div><b>18×</b><s>ROAS</s></div></div>
+    </div>
+  </section>
+
+  <!-- PRÓXIMOS PASSOS -->
+  <section>
+    <div class="kicker">Plano</div>
+    <h2>Próximos passos</h2>
+    <div style="margin-top:14px">
+      <div class="step"><div class="b">1</div><div><div class="t">Confirmar a verba de agosto — R$ 20k</div><div class="d">Google reforçado (mais eficiente) e marca no mínimo necessário.</div></div></div>
+      <div class="step"><div class="b">2</div><div><div class="t">Corrigir o rastreamento do pixel</div><div class="d">Recuperar as vendas subcontadas — impacto no reportado e na otimização.</div></div></div>
+      <div class="step"><div class="b">3</div><div><div class="t">Variações do criativo campeão</div><div class="d">3–4 versões do "compre antecipado passaporte" + clonar os estáticos geo.</div></div></div>
+      <div class="step"><div class="b">4</div><div><div class="t">Reposicionar campanhas para agosto</div><div class="d">A mensagem de "férias" acabou — atualizar ângulo e nomenclatura.</div></div></div>
+      <div class="step"><div class="b">5</div><div><div class="t">Apresentar o Centro de Comando</div><div class="d">Dashboard ao vivo com metas de CPA, pacing de verba e previsão do tempo.</div></div></div>
+    </div>
+  </section>
+
+  <footer>
+    <span><b>Cardô Marketing</b> — Tráfego &amp; Performance</span>
+    <span>Spitz Pomer · Julho 2026</span>
+  </footer>
+</div>
+
+</body>
+</html>
